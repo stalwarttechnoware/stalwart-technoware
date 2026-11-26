@@ -181,6 +181,29 @@ const updateBackToTop = () => backToTop?.classList.toggle('is-visible', window.s
 window.addEventListener('scroll', updateBackToTop, { passive: true });
 updateBackToTop();
 
+const productCatalogs = document.querySelectorAll('[data-product-catalog]');
+const revealProductCatalog = (catalogId, shouldScroll = true) => {
+  const catalog = document.getElementById(catalogId);
+  if (!catalog?.matches('[data-product-catalog]')) return;
+  catalog.hidden = false;
+  if (shouldScroll) catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+productCatalogs.forEach(catalog => { catalog.hidden = true; });
+document.querySelectorAll('[data-product-reveal]').forEach(link => link.addEventListener('click', event => {
+  event.preventDefault();
+  const catalogId = link.dataset.productReveal;
+  revealProductCatalog(catalogId);
+  history.replaceState(null, '', `#${catalogId}`);
+}));
+
+const revealCatalogFromHash = () => {
+  const catalogId = window.location.hash.slice(1);
+  if (catalogId) revealProductCatalog(catalogId, false);
+};
+revealCatalogFromHash();
+window.addEventListener('hashchange', revealCatalogFromHash);
+
 const lhpProductCards = document.querySelectorAll('.lhp-product-card[data-lhp-product]');
 lhpProductCards.forEach(card => card.addEventListener('click', () => {
   const panel = document.getElementById(`lhp-${card.dataset.lhpProduct}`);
@@ -193,6 +216,29 @@ lhpProductCards.forEach(card => card.addEventListener('click', () => {
     panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }));
+
+const kirloskarProductCards = document.querySelectorAll('.kirloskar-product-card[data-kirloskar-product]');
+kirloskarProductCards.forEach(card => card.addEventListener('click', () => {
+  const panel = document.getElementById(`kirloskar-${card.dataset.kirloskarProduct}`);
+  const willOpen = panel.hidden;
+  kirloskarProductCards.forEach(item => item.setAttribute('aria-expanded', 'false'));
+  document.querySelectorAll('.kirloskar-range .lhp-product-detail').forEach(item => { item.hidden = true; });
+  if (willOpen) {
+    panel.hidden = false;
+    card.setAttribute('aria-expanded', 'true');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}));
+
+const vijayGearsCard = document.querySelector('[data-vijay-gears]');
+const vijayGearsCategories = document.getElementById('vijay-gears-categories');
+vijayGearsCard?.addEventListener('click', () => {
+  if (!vijayGearsCategories) return;
+  const willOpen = vijayGearsCategories.hidden;
+  vijayGearsCategories.hidden = !willOpen;
+  vijayGearsCard.setAttribute('aria-expanded', String(willOpen));
+  if (willOpen) vijayGearsCategories.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
 
 const compactProductCards = document.querySelectorAll('.lhp-product-card[data-compact-product]');
 compactProductCards.forEach(card => card.addEventListener('click', () => {
